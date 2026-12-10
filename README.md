@@ -73,9 +73,10 @@ pitch is analysed and a `.frq` is written.
 
 1. **Pitch-synchronous resampling.** The source is split into a periodic part
    (the average of two neighbouring periods) and an aperiodic "breath" part.
-   Periodic grains are resampled by the pitch ratio and read with a 4-tap
+   Grains of both parts are resampled by the pitch ratio and read with a 4-tap
    truncated sinc whose gain ripples with the fractional read position: this
-   ripple is the buzz. The breath part is overlap-added without resampling.
+   ripple is the buzz. The breath part is kept apart only for the `B` and `h`
+   flags.
 2. **Formant filter.** In 1024-point frames, the spectral envelope of the
    result is pulled back to the source's. Low bins may not be boosted, and
    each frame keeps its total spectral magnitude.

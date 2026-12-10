@@ -12,7 +12,7 @@
  * Algorithm:
  *   1. Pitch-synchronous grains, each resampled by the pitch ratio and read
  *      with a 4-tap truncated sinc (the source of the buzz). The aperiodic
- *      residual ("breath") is overlap-added without resampling.
+ *      residual ("breath") is resampled the same way but kept apart for B/h.
  *   2. In 1024-point frames, the spectral envelope is pulled back to the
  *      source's.
  *   3. Peak normalization, then the post-filters selected by flags.
@@ -515,7 +515,7 @@ int main(int argc, char **argv)
     }
 
     /* Split the source into a periodic part, (x[n] + x[n+P]) / 2, and the
-     * aperiodic rest. Only the periodic part is resampled. */
+     * aperiodic rest (the breath part, used by the B and h flags). */
     Wave per, resid;
     per.n = resid.n = w.n; per.sr = resid.sr = w.sr;
     per.x = (float *)calloc(w.n + 1, sizeof(float));
@@ -567,22 +567,18 @@ int main(int argc, char **argv)
         int lo = 0, hi = nm - 1;
         while (hi - lo > 1) { int mid = (lo + hi) / 2; if (marks[mid] <= s) lo = mid; else hi = mid; }
         double m = (fabs(marks[hi] - s) < fabs(marks[lo] - s)) ? marks[hi] : marks[lo];
-        double d = t - m;
-
         double rate = pSrc / pOut;   /* source samples per output sample */
         double half = pSrc / rate;   /* triangle half-width in output samples */
         for (int n = (int)ceil(t - half); n <= (int)floor(t + half); n++) {
             if (!OUT_OK(n)) continue;
             double win = 1.0 - fabs(n - t) / half;
             if (win <= 0) continue;
-            /* aperiodic residual: same grain position, not resampled, so breath
-             * noise keeps its frequency while the periodic part moves */
-            double wr = 1.0 - fabs(n - t) / pOut;
-            if (wr > 0) {
-                double v = wr * resid.x[(int)fmin(fmax(floor(n - d + 0.5), 0), resid.n - 1)];
-                out[n] += v; br[n] += v;
-            }
-            out[n] += win * sample_trunc_sinc(&per, m + (n - t) * rate, 2);
+            /* both parts are resampled the same way (noise moves with the pitch,
+             * like the original's); the breath part is kept apart for B and h */
+            double sp = m + (n - t) * rate;
+            double b = win * sample_trunc_sinc(&resid, sp, 2);
+            out[n] += win * sample_trunc_sinc(&per, sp, 2) + b;
+            br[n] += b;
         }
         t += pOut;
     }
