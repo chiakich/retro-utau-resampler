@@ -339,8 +339,8 @@ static void tri_env(const double *re, const double *im, double *env, double hw)
  *     source pitch for the source frame (`srcBins`), the actual output pitch,
  *     pitch bend included, for the stage-1 frame (`outBins`)
  *   - gain G = envSrc(k * gen) / envOut(k); bins k <= factor are never boosted
- *   - noise below the output fundamental is rolled off along a ramp tied to
- *     the source pitch
+ *   - below the output fundamental, gain fades in as sin(pi/2 * k / source
+ *     pitch in bins)
  *   - each frame keeps its sum of |Y|
  *   - sqrt-Hann analysis and synthesis windows, hop N/2
  * `aux` (may be NULL) is a part of `out` (the breath component) that gets the
@@ -378,10 +378,8 @@ static void formant_filter(double *out, double *aux, int outLen, const Wave *w, 
             double se = k0 + 1 <= FN / 2 ? senv[k0] + (senv[k0 + 1] - senv[k0]) * (ks - k0) : 0;
             double g = fmin(se / (oenv[k] + 1e-12), 1000.0);
             if (k <= factor && g > 1) g = 1;
-            if (k < outBins[fi] - 2) {
-                double r = k / srcBins[fi];
-                g *= fmax(fmin(1.0, 3 * r * r), fmin(1.0, 1.6 / srcBins[fi]));
-            }
+            /* below the output fundamental: quarter-sine fade-in from DC up to the source pitch */
+            if (k < outBins[fi] - 2) g *= sin(M_PI / 2 * fmin(1.0, k / srcBins[fi]));
             double mag = sqrt(ore[k] * ore[k] + oim[k] * oim[k]);
             sumG += g * mag; sumY += mag;
             G[k] = g;
