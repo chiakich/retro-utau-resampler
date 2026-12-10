@@ -9,7 +9,7 @@ with the original and its output was measured. The original executable was
 never disassembled, decompiled or inspected. This project is not affiliated
 with UTAU or its author and contains no code from it.
 
-[繁體中文說明在下方](#繁體中文)
+[繁體中文](README.zh-TW.md)
 
 ## Accuracy
 
@@ -85,16 +85,3 @@ pitch is analysed and a `.frq` is written.
 ## License
 
 [MIT](LICENSE)
-
----
-
-## 繁體中文
-
-`retrores` 是相容 UTAU 的 resampler，重現 UTAU 0.4.19 內建 `resampler.exe` 的聲音，包括它特有的「嗡嗡聲」。
-
-- **作法**：只靠黑箱量測寫成，也就是用原版渲染測試訊號、量測輸出。沒有反組譯、反編譯，也沒有檢視原版執行檔的內容。本專案和 UTAU 及其作者無關，不含原版的任何程式碼。
-- **準確度**：用兩首完整的歌（CV、VCV 各一）逐音比較，音量差平均 +0.15 dB、標準差 0.5～0.6 dB；嗡嗡聲的旁帶頻率與強度和原版一致。
-- **已知差異**：音符最後約 15 ms 的上揚比原版小一點；高音時嗡嗡聲的調變稍弱；原版的 `W`、`X` flag 尚未實作。
-- **編譯**：見上方 Build，執行檔是 `retrores.exe`。目前只在 Windows 上測試過。
-- **使用**：UTAU 是放進 UTAU 資料夾，在專案設定選它當 resampler；OpenUtau 是放進 `Resamplers` 資料夾（CLASSIC 引擎）。
-- **flags**：見上方表格。
